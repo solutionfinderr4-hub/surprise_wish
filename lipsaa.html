@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Birthday Surprise</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #f6d365, #fda085);
+      font-family: "Segoe UI", sans-serif;
+      text-align: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+    .card {
+      background: #fff;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      max-width: 800px;
+      width: 100%;
+      margin-bottom: 30px;
+      position: relative;
+      z-index: 2;
+    }
+    h1, h2 { color: #ff4f81; }
+    p { color: #333; font-size: 1.1rem; }
+    button {
+      padding: 12px 24px;
+      border: none;
+      background: #ff4f81;
+      color: white;
+      font-size: 1rem;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-top: 15px;
+      transition: 0.3s;
+    }
+    button:hover { background: #e03b6a; }
+    .hidden {
+      display: none;
+      margin-top: 20px;
+      animation: fadeIn 1s ease forwards;
+    }
+    .gallery, .friend-gallery {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 20px;
+    }
+    .gallery img, .friend-gallery img {
+      width: 150px;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 15px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+      transform: scale(0);
+      animation: popIn 0.8s forwards;
+    }
+    .friend-gallery img {
+      width: 200px;
+      height: 200px;
+    }
+    .gallery img:nth-child(1){animation-delay:0.2s;}
+    .gallery img:nth-child(2){animation-delay:0.4s;}
+    .gallery img:nth-child(3){animation-delay:0.6s;}
+    .gallery img:nth-child(4){animation-delay:0.8s;}
+    .gallery img:nth-child(5){animation-delay:1s;}
+    .friend-gallery img:nth-child(1){animation-delay:0.3s;}
+    .friend-gallery img:nth-child(2){animation-delay:0.6s;}
+
+    @keyframes fadeIn { from{opacity:0;} to{opacity:1;} }
+    @keyframes popIn { to{transform:scale(1);} }
+
+    /* Balloons */
+    .balloon {
+      position: fixed;
+      bottom: -150px;
+      width: 60px;
+      height: 80px;
+      background: red;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      animation: floatUp 8s linear infinite;
+      z-index: 3;
+      opacity: 0.8;
+    }
+    .balloon:after {
+      content: "";
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      width: 2px;
+      height: 40px;
+      background: #555;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) rotate(0); opacity: 1; }
+      100% { transform: translateY(-120vh) rotate(20deg); opacity: 0; }
+    }
+
+    /* Fireworks + Confetti canvas */
+    canvas#fireworks, canvas#confetti {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fireworks"></canvas>
+  <canvas id="confetti"></canvas>
+
+  <!-- 🎶 Birthday Song -->
+  <audio id="bdaySong" src="birthday.mp3"></audio>
+
+  <div class="card" id="frontPage">
+    <h2>🤫 A Secret Surprise Awaits!</h2>
+    <p>Click below to open your surprise 🎁</p>
+    <button onclick="revealBirthday()">Reveal Surprise</button>
+  </div>
+
+  <div class="card hidden" id="birthdayPage">
+    <h1>🎂 Happy Birthday, Lipsa (MOTI)! 🎉</h1>
+    <p>Wishing you all the happiness, joy and love on your special day 💖</p>
+    <button id="memoriesBtn">Reveal Memories</button>
+
+    <div id="memories" class="hidden">
+      <h2>💖 Your Special Memories 💖</h2>
+      <div class="gallery">
+        <img src="pic1.jpg" alt="Memory 1">
+        <img src="pic2.jpg" alt="Memory 2">
+        <img src="pic3.jpg" alt="Memory 3">
+        <img src="pic4.jpg" alt="Memory 4">
+        <img src="pic5.jpg" alt="Memory 5">
+      </div>
+      <button id="friendBtn">Reveal Friendship</button>
+    </div>
+
+    <div id="friendship" class="hidden">
+      <h2>💞 Our Friendship 💞</h2>
+      <p>
+        From endless laughs to countless memories, our friendship has always been my biggest treasure.  
+        No matter where life takes us, I’ll always value the bond we share.  
+        You’re not just my best friend — you’re family! 💖
+      </p>
+      <div class="friend-gallery">
+        <img src="friend1.jpg" alt="Friendship Pic 1">
+        <img src="friend2.jpg" alt="Friendship Pic 2">
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const frontPage = document.getElementById("frontPage");
+    const birthdayPage = document.getElementById("birthdayPage");
+    const memoriesBtn = document.getElementById("memoriesBtn");
+    const memories = document.getElementById("memories");
+    const friendBtn = document.getElementById("friendBtn");
+    const friendship = document.getElementById("friendship");
+    const bdaySong = document.getElementById("bdaySong");
+
+    function revealBirthday() {
+      frontPage.style.display = "none";
+      birthdayPage.classList.remove("hidden");
+      bdaySong.play();  // 🎶 song starts here
+      launchBalloons();
+      launchFireworks();
+      launchConfetti();
+      window.scrollTo({top:0, behavior:"smooth"});
+    }
+
+    memoriesBtn.onclick = () => {
+      memories.classList.remove("hidden");
+      memoriesBtn.disabled = true;
+      memoriesBtn.innerText = "Memories Opened 🎉";
+      launchBalloons();
+      launchFireworks();
+      launchConfetti();
+    };
+
+    friendBtn.onclick = () => {
+      friendship.classList.remove("hidden");
+      friendBtn.disabled = true;
+      friendBtn.innerText = "Friendship Revealed 💞";
+      friendship.scrollIntoView({behavior:"smooth"});
+      launchBalloons();
+      launchFireworks();
+      launchConfetti();
+    };
+
+    // 🎈 Balloons
+    function launchBalloons() {
+      for (let i = 0; i < 8; i++) {
+        let b = document.createElement("div");
+        b.className = "balloon";
+        b.style.left = Math.random()*100 + "vw";
+        b.style.background = randomColor();
+        b.style.animationDuration = (6 + Math.random()*4) + "s";
+        document.body.appendChild(b);
+        setTimeout(()=>b.remove(),10000);
+      }
+    }
+    function randomColor(){
+      const colors = ["#ff4f81","#ffad33","#33d9b2","#34ace0","#706fd3"];
+      return colors[Math.floor(Math.random()*colors.length)];
+    }
+
+    // 🎆 Fireworks
+    const canvas = document.getElementById("fireworks");
+    const ctx = canvas.getContext("2d");
+    const confettiCanvas = document.getElementById("confetti");
+    const confettiCtx = confettiCanvas.getContext("2d");
+    resizeCanvas();
+
+    window.addEventListener("resize", resizeCanvas);
+    function resizeCanvas(){
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+
+    class Firework {
+      constructor(x,y,color){
+        this.x=x; this.y=y; this.color=color;
+        this.particles=[];
+        for(let i=0;i<50;i++){
+          this.particles.push({
+            x:x, y:y,
+            dx:(Math.random()-0.5)*6,
+            dy:(Math.random()-0.5)*6,
+            life:100
+          });
+        }
+      }
+      draw(){
+        this.particles.forEach(p=>{
+          ctx.fillStyle=this.color;
+          ctx.fillRect(p.x,p.y,2,2);
+          p.x+=p.dx; p.y+=p.dy; p.dy+=0.05;
+          p.life--;
+        });
+        this.particles=this.particles.filter(p=>p.life>0);
+      }
+    }
+
+    let fireworks=[];
+    function launchFireworks(){
+      fireworks.push(new Firework(Math.random()*canvas.width, Math.random()*canvas.height/2, randomColor()));
+    }
+    function animate(){
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      fireworks.forEach(fw=>fw.draw());
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    setInterval(()=>{
+      if(fireworks.length>8) fireworks.shift();
+    },2000);
+
+    // 🎊 Confetti
+    let confettiPieces=[];
+    function launchConfetti(){
+      for(let i=0;i<150;i++){
+        confettiPieces.push({
+          x:Math.random()*confettiCanvas.width,
+          y:Math.random()*-confettiCanvas.height,
+          w:Math.random()*6+4,
+          h:Math.random()*6+4,
+          color:randomColor(),
+          speed:Math.random()*3+2,
+          rotation:Math.random()*360
+        });
+      }
+    }
+
+    function drawConfetti(){
+      confettiCtx.clearRect(0,0,confettiCanvas.width,confettiCanvas.height);
+      confettiPieces.forEach(p=>{
+        confettiCtx.save();
+        confettiCtx.translate(p.x,p.y);
+        confettiCtx.rotate(p.rotation*Math.PI/180);
+        confettiCtx.fillStyle=p.color;
+        confettiCtx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+        confettiCtx.restore();
+        p.y+=p.speed;
+        p.rotation+=5;
+        if(p.y>confettiCanvas.height){
+          p.y=-10; p.x=Math.random()*confettiCanvas.width;
+        }
+      });
+      requestAnimationFrame(drawConfetti);
+    }
+    drawConfetti();
+  </script>
+</body>
+</html>
